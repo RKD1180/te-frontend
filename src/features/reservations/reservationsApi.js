@@ -30,28 +30,25 @@ export const reservationsApi = createApi({
   baseQuery: baseQueryWithReauth,
   tagTypes: ['Reservation'],
   endpoints: (builder) => ({
+    getActiveReservations: builder.query({
+      query: (userId) => `/reserve?userId=${userId}`,
+      transformResponse: (response) => response.data,
+      providesTags: ['Reservation'],
+    }),
     reserve: builder.mutation({
       query: ({ dropId, userId }) => ({
         url: '/reserve',
         method: 'POST',
         body: { dropId, userId },
       }),
-      invalidatesTags: (result, error, { dropId }) => [
-        { type: 'Drop', id: dropId },
-        { type: 'Drop', id: 'LIST' },
-      ],
     }),
     cancelReservation: builder.mutation({
       query: (reservationId) => ({
         url: `/reserve/${reservationId}`,
         method: 'DELETE',
       }),
-      invalidatesTags: (result, error, reservationId) => [
-        { type: 'Reservation', id: reservationId },
-        { type: 'Drop', id: 'LIST' },
-      ],
     }),
   }),
 });
 
-export const { useReserveMutation, useCancelReservationMutation } = reservationsApi;
+export const { useGetActiveReservationsQuery, useReserveMutation, useCancelReservationMutation } = reservationsApi;

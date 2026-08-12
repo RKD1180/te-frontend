@@ -1,12 +1,14 @@
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
 import { useReserveMutation } from '../features/reservations/reservationsApi';
+import { dropsApi } from '../features/drops/dropsApi';
 import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Badge } from '../components/ui/badge';
 import { Button } from '../components/ui/button';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 
-export default function DropCard({ drop }) {
+export default function DropCard({ drop, setReservations }) {
+  const dispatch = useDispatch();
   const currentUser = useSelector((state) => state.ui.currentUser);
   const [reserve, { isLoading: isReserving }] = useReserveMutation();
 
@@ -28,6 +30,19 @@ export default function DropCard({ drop }) {
         toast.error(response.message);
         return;
       }
+
+      // Add reservation to sidebar
+      setReservations((prev) => [
+        ...prev,
+        {
+          ...response.data.reservation,
+          dropName: drop.name,
+          dropPrice: drop.price,
+        },
+      ]);
+
+      // Immediately invalidate cache to refresh stock
+      dispatch(dropsApi.util.invalidateTags(['Drop']));
 
       toast.success(response.message);
     } catch (error) {
