@@ -16,7 +16,13 @@ const baseQuery = fetchBaseQuery({
 const baseQueryWithReauth = async (args, api, extraOptions) => {
   const result = await baseQuery(args, api, extraOptions);
 
-  if (result.error && result.error.status === 401) {
+  const url = typeof args === 'string' ? args : args?.url;
+  const isAuthRequest = url === '/auth/login' || url === '/auth/register';
+
+  // Only redirect on 401 for authenticated requests. A failed login also
+  // returns 401 — redirecting there would reload the page before the login
+  // handler can show its error toast.
+  if (result.error && result.error.status === 401 && !isAuthRequest) {
     localStorage.removeItem('currentUser');
     localStorage.removeItem('token');
     window.location.href = '/login';
